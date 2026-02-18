@@ -6,47 +6,45 @@
 .pub-cache/
 .pub/
 build/
-*.iml
+*.lock
 
-# IDE
-.idea/
-.vscode/
-*.swp
-*.swo
-
-# Firebase — DO NOT commit these secrets
+# Firebase — NEVER commit real credentials
+lib/firebase_options.dart
 google-services.json
 GoogleService-Info.plist
 .firebaserc
-firebase-debug.log
-lib/firebase_options.dart
+
+# Android
+android/local.properties
+android/.gradle/
+android/app/google-services.json
+android/key.properties
+
+# iOS
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/App.framework
+ios/Flutter/Flutter.framework
 
 # Node / Cloud Functions
 functions/node_modules/
-functions/.env
-functions/.env.local
+functions/.runtimeconfig.json
 
-# OS
+# IDEs
+.idea/
+.vscode/
+*.iml
 .DS_Store
 Thumbs.db
 
-# Environment
+# Environment / Secrets
 .env
-*.env.local
+.env.*
+secrets.json
 
 # Coverage
 coverage/
 
-# Android
-android/local.properties
-android/.gradle
-android/captures/
-**/android/**/GeneratedPluginRegistrant.java
-
-# iOS
-ios/Flutter/Flutter.framework
-ios/Flutter/Flutter.podspec
-ios/Runner/GeneratedPluginRegistrant.h
-ios/Runner/GeneratedPluginRegistrant.m
-ios/.symlinks/
-ios/Pods/
+# Generated
+*.g.dart
+*.freezed.dart
