@@ -1,0 +1,52 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+*.iml
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Firebase — DO NOT commit these secrets
+google-services.json
+GoogleService-Info.plist
+.firebaserc
+firebase-debug.log
+lib/firebase_options.dart
+
+# Node / Cloud Functions
+functions/node_modules/
+functions/.env
+functions/.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+*.env.local
+
+# Coverage
+coverage/
+
+# Android
+android/local.properties
+android/.gradle
+android/captures/
+**/android/**/GeneratedPluginRegistrant.java
+
+# iOS
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Runner/GeneratedPluginRegistrant.h
+ios/Runner/GeneratedPluginRegistrant.m
+ios/.symlinks/
+ios/Pods/

@@ -1,0 +1,92 @@
+// firestore.rules
+// Deploy with: firebase deploy --only firestore:rules
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper Functions ─────────────────────────────────────────────────────
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return request.auth.uid == uid;
+    }
+
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && getUserRole() in ['admin', 'sportsIncharge'];
+    }
+
+    function isPSITEmail() {
+      return request.auth.token.email.matches('.*@psit\\.ac\\.in');
+    }
+
+    // ── Users Collection ─────────────────────────────────────────────────────
+    match /users/{userId} {
+      // Users can read/update their own profile
+      allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      allow create: if isAuthenticated() && isOwner(userId) && isPSITEmail();
+      allow update: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    // ── Facilities Collection ─────────────────────────────────────────────────
+    match /facilities/{facilityId} {
+      // All authenticated PSIT users can read facilities
+      allow read: if isAuthenticated() && isPSITEmail();
+      // Only admin can create/update/delete facilities
+      allow write: if isAdmin();
+    }
+
+    // ── Bookings Collection ───────────────────────────────────────────────────
+    match /bookings/{bookingId} {
+      // User can read their own bookings; admins can read all
+      allow read: if isAuthenticated() &&
+                     (resource.data.userId == request.auth.uid || isAdmin());
+
+      // Only authenticated PSIT users can create bookings
+      allow create: if isAuthenticated() &&
+                       isPSITEmail() &&
+                       request.resource.data.userId == request.auth.uid &&
+                       request.resource.data.status == 'confirmed';
+
+      // Users can only update status/cancellation of their own booking
+      allow update: if isAuthenticated() &&
+                       (
+                         // User cancelling their own booking
+                         (resource.data.userId == request.auth.uid &&
+                          request.resource.data.status == 'cancelled') ||
+                         // Admin updating any booking
+                         isAdmin()
+                       );
+
+      allow delete: if isAdmin();
+    }
+
+    // ── Slot Locks (atomic reservation) ──────────────────────────────────────
+    match /slot_locks/{slotId} {
+      allow read: if isAuthenticated() && isPSITEmail();
+      // Written only within server-side transactions from client
+      allow write: if isAuthenticated() && isPSITEmail();
+    }
+
+    // ── Facility Stats ────────────────────────────────────────────────────────
+    match /facility_stats/{statId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && isPSITEmail();
+    }
+
+    // ── Announcements (admin → users) ─────────────────────────────────────────
+    match /announcements/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+  }
+}
